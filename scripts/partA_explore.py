@@ -1,0 +1,27 @@
+import pandas as pd
+
+pd.set_option("display.max_columns", None)
+
+raw = pd.read_csv("data/orders.csv", keep_default_na=False, na_values=[""])
+
+print("Shape (rows, columns):", raw.shape)
+print()
+print(raw.head())
+print()
+raw.info()
+print()
+print("Missing values per column:")
+print(raw.isna().sum())
+print()
+print("Exact duplicate rows:", raw.duplicated().sum())
+print()
+print(raw["city"].value_counts())
+print()
+print(raw["weather"].value_counts())
+print()
+print("Dates in DD/MM/YYYY format:", raw["order_ts"].str.contains("/").sum())
+print("Order values stored as text:", raw["order_value_inr"].astype(str).str.contains("INR").sum())
+print("Rows with 0 items:", (raw["items"] == 0).sum())
+print("Rows with negative distance:", (raw["distance_km"] < 0).sum())
+print()
+print(raw.describe())
