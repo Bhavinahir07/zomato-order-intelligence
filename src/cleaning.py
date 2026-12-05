@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 CHECK_COLS = ["distance_km", "prep_time_min", "rider_load", "weather"]
+NUMERIC_FILL = ["distance_km", "prep_time_min", "rider_load"]
 
 
 def count_missing(df):
@@ -73,3 +75,39 @@ def log_to_markdown(log):
     for row in log:
         lines.append(f"| {row['step']} | {row['rows']} | {row['missing_cells']} |")
     return "\n".join(lines)
+
+def split_train_test(df):
+    train, test = train_test_split(
+        df, test_size=0.2, random_state=42, stratify=df["cancelled"]
+    )
+    return train.reset_index(drop=True), test.reset_index(drop=True)
+
+
+def flag_outliers(train, test):
+    q1 = train["order_value_inr"].quantile(0.25)
+    q3 = train["order_value_inr"].quantile(0.75)
+    iqr = q3 - q1
+    low = q1 - 1.5 * iqr
+    high = q3 + 1.5 * iqr
+
+    train = train.copy()
+    test = test.copy()
+    train["is_value_outlier"] = ((train["order_value_inr"] < low) | (train["order_value_inr"] > high)).astype(int)
+    test["is_value_outlier"] = ((test["order_value_inr"] < low) | (test["order_value_inr"] > high)).astype(int)
+    return train, test, low, high
+
+
+def impute_train_test(train, test):
+    fill_values = train[NUMERIC_FILL].median().to_dict()
+    fill_values["weather"] = train["weather"].mode()[0]
+
+    train = train.copy()
+    test = test.copy()
+    for col, value in fill_values.items():
+        train[col] = train[col].fillna(value)
+        test[col] = test[col].fillna(value)
+
+    cols = list(fill_values)
+    assert train[cols].isna().sum().sum() == 0, "train still has missing values"
+    assert test[cols].isna().sum().sum() == 0, "test still has missing values"
+    return train, test, fill_values
