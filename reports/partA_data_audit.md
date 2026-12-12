@@ -109,3 +109,92 @@ The three features most correlated with delivery time are distance_km (r = 0.782
 | timeliness   | timestamps outside 1 Jan to 30 Apr 2026 or in the future             | 0                                    | none needed, no such rows found                            |
 
 Consistency problems were widespread: 2400 dates were in a second format, 1438 city names were messy and 1200 order values were stored as text. 1382 orders had at least one missing input; these are filled after the split, using training-set values only, so the test set never influenced them. Only 40 rows were impossible and were removed, and 0 timestamps fell outside the 1 January to 30 April window, so timeliness needed no fix.
+
+<!-- TESTS -->
+
+## Hypothesis tests (training set only, significance level 0.05)
+
+Every statistic in this report was computed on the training set. The test set was not used for any median, mode, outlier fence, skewness or test statistic.
+
+### Test 1: clear weather vs rain
+
+Normality check (Shapiro-Wilk, random sample of 500 rows each, seed 42):
+
+| weather   |   sample size |   W statistic |   p-value | looks normal   |
+|:----------|--------------:|--------------:|----------:|:---------------|
+| clear     |           500 |        0.9658 | 2.175e-09 | False          |
+| rain      |           500 |        0.9823 | 9.232e-06 | False          |
+
+Both samples look normal: False. The comparison below therefore uses the Mann-Whitney U test on all clear and rain orders.
+
+### Mean delivery time, clear vs rain
+
+| field              | value                                                     |
+|:-------------------|:----------------------------------------------------------|
+| H0                 | mean delivery time is the same in clear and rain weather  |
+| H1                 | mean delivery time differs between clear and rain weather |
+| test               | Mann-Whitney U test                                       |
+| statistic          | 5216525.0000                                              |
+| p-value            | 3.27e-65                                                  |
+| significance level | 0.05                                                      |
+| outcome            | reject H0                                                 |
+
+Because both weather samples failed normality, the Mann-Whitney U test was used instead of a t-test, and the very small p-value confirms delivery times differ between clear and rain weather; since rain adds roughly 6 minutes (about 57.5 vs. 51.5 minutes), ETA predictions should include weather.
+
+A Type I error is a false alarm (concluding rain affects delivery time when it does not), while a Type II error is missing a real rain effect; here a Type II error hurts more because missing a rain delay produces an overly optimistic ETA for customers.
+
+### Test 2: delivery time across the five cities
+
+| field              | value                                                |
+|:-------------------|:-----------------------------------------------------|
+| H0                 | mean delivery time is the same in all five cities    |
+| H1                 | at least one city has a different mean delivery time |
+| test               | Kruskal-Wallis test                                  |
+| statistic          | 2.9936                                               |
+| p-value            | 0.5589                                               |
+| significance level | 0.05                                                 |
+| outcome            | fail to reject H0                                    |
+
+With a p-value well above 0.05, there is no statistically significant evidence of a difference in delivery time across the five cities—though this shows lack of evidence rather than proof that all five cities are identical, a single shared delivery-time model is reasonable for now.
+
+### Test 3: payment mode and cancellation (chi-square test of independence)
+
+Observed counts:
+
+| payment_mode   |    0 |   1 |
+|:---------------|-----:|----:|
+| card           | 1841 |  96 |
+| cod            | 1574 | 247 |
+| upi            | 4653 | 245 |
+| wallet         |  874 |  38 |
+
+Expected counts if payment mode and cancellation were independent:
+
+| payment_mode   |      0 |     1 |
+|:---------------|-------:|------:|
+| card           | 1810.3 | 126.7 |
+| cod            | 1701.9 | 119.1 |
+| upi            | 4577.5 | 320.5 |
+| wallet         |  852.3 |  59.7 |
+
+### Chi-square result
+
+| field              | value                                         |
+|:-------------------|:----------------------------------------------|
+| H0                 | payment mode and cancellation are independent |
+| H1                 | payment mode and cancellation are associated  |
+| test               | chi-square, 3 degrees of freedom              |
+| statistic          | 182.2249                                      |
+| p-value            | 2.917e-39                                     |
+| significance level | 0.05                                          |
+| outcome            | reject H0                                     |
+
+Payment mode and cancellation are associated (for example, certain modes like cash on delivery differ from expected counts), making payment mode a helpful feature for the Part B cancellation model, though association alone does not prove causation because factors like distance, order value, or customer mix may also contribute.
+
+### Test 4: 95 percent confidence interval of mean delivery time
+
+n = 9568, mean = 53.917, standard deviation = 14.557, margin = 0.292.
+
+95 percent confidence interval: 53.625 to 54.208 minutes.
+
+Across repeated samples of this size (9,568 orders), about 95% of intervals constructed this way would capture the true mean—not a 95% probability that the true mean lies inside this single interval—and the large sample keeps the interval narrow at roughly half a minute wide.
