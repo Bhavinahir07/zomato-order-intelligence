@@ -75,3 +75,37 @@ Fences for order_value_inr: -589.00 to 2059.00. Flagged rows are kept.
 | Pune      |  51.621 | 57.215 |       67.694 |
 
 Maximum absolute difference to the pandas results: 1.07e-13
+
+<!-- EDA -->
+
+## Exploratory analysis (every statistic below uses the training set only)
+
+### Skewness before and after a log transform
+
+| column            |   skew_before_log |   skew_after_log |
+|:------------------|------------------:|-----------------:|
+| delivery_time_min |             0.717 |           -0.073 |
+| order_value_inr   |            10.578 |            0.674 |
+
+Order value has a skewness of 10.58 before the log transform and 0.67 after it, because a few very large baskets stretch the right tail. Delivery time has a skewness of 0.72 before and -0.07 after. I keep the original order values for the anomaly work in Part C, because the extreme baskets are real signals there.
+
+### Three features most correlated with delivery_time_min
+
+| feature       |   correlation |
+|:--------------|--------------:|
+| distance_km   |         0.782 |
+| prep_time_min |         0.37  |
+| rider_load    |         0.191 |
+
+The three features most correlated with delivery time are distance_km (r = 0.782), prep_time_min (0.370) and rider_load (0.191). These are straight-line correlations only, so they do not prove a cause and they can miss effects of categories such as weather.
+
+### Data-quality table
+
+| dimension    | defect found                                                         | affected rows                        | fixed by                                                   |
+|:-------------|:---------------------------------------------------------------------|:-------------------------------------|:-----------------------------------------------------------|
+| accuracy     | orders with 0 items or a negative distance                           | 40                                   | cleaning step 4                                            |
+| completeness | missing distance, prep time, rider load, and the text NA in weather  | 1382                                 | cleaning step 2 (NA to missing), then imputation in task 4 |
+| consistency  | day-first dates, city case and spelling, order values stored as text | 2400 dates, 1438 cities, 1200 values | cleaning steps 2 and 3                                     |
+| timeliness   | timestamps outside 1 Jan to 30 Apr 2026 or in the future             | 0                                    | none needed, no such rows found                            |
+
+Consistency problems were widespread: 2400 dates were in a second format, 1438 city names were messy and 1200 order values were stored as text. 1382 orders had at least one missing input; these are filled after the split, using training-set values only, so the test set never influenced them. Only 40 rows were impossible and were removed, and 0 timestamps fell outside the 1 January to 30 April window, so timeliness needed no fix.
