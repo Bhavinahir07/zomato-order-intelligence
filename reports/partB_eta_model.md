@@ -145,3 +145,38 @@ Chosen alpha: 0.001.
 At the chosen alpha Lasso sets 12 of 30 coefficients exactly to zero: num__items, num__hour, num__hour_sin, num__restaurant_freq, num__rating, cat__city_Delhi, cat__city_Mumbai, cat__city_Pune, cat__cuisine_Pizza, cat__payment_mode_cod, cat__payment_mode_wallet, cat__distance_band_short.
 
 At alpha = 0.01, Lasso sets 12 coefficients (num__items, num__hour, num__hour_sin, num__restaurant_freq, num__rating, cat__city_Delhi, cat__city_Mumbai, cat__city_Pune, cat__cuisine_Pizza, cat__payment_mode_cod, cat__payment_mode_wallet, cat__distance_band_short) to exactly zero. For a zeroed dummy this means no difference from its baseline category, and for a zeroed numeric feature it means the other features already carry its information. Lasso uses an L1 penalty with a sharp corner at zero, which can push weak weights to exactly zero, whereas Ridge uses an L2 penalty whose push gets smaller as a weight gets smaller, so it shrinks weights toward zero but in practice never makes them exactly zero.
+
+<!-- ETA TREES -->
+
+## Task 5: tree ensembles
+
+All fits below use the one ETA validation split: an 80/20 random split of the training set, seed 42.
+
+| model                 |   cv_rmse_mean |   cv_rmse_std |   validation_rmse |   validation_r2 |
+|:----------------------|---------------:|--------------:|------------------:|----------------:|
+| RandomForestRegressor |         5.8482 |        0.166  |            5.7942 |          0.836  |
+| XGBRegressor          |         5.5437 |        0.1816 |            5.5158 |          0.8514 |
+
+### Random forest
+
+200 trees, min_samples_leaf 5. Out-of-bag R2: 0.8372. R2 on the 20 percent validation split: 0.8360.
+
+The out-of-bag R² (0.8372) and the validation-split R² (0.8360) are very close, so the forest shows no sign of overfitting and the out-of-bag score is a trustworthy preview of held-out performance.
+
+### XGBoost
+
+learning rate 0.05, max depth 4, early stopping with patience 50 on the validation split. Best iteration: 164 (so 165 trees). Validation RMSE 5.516. Early stopping is used only for this single fit; the cross-validated run uses a fixed number of trees.
+
+Early stopping selected best iteration 164 (165 boosting rounds), reaching a validation RMSE of 5.516 minutes (validation R² 0.8514). Early stopping is used only for this single fit: inside cross-validation the folds have no separate validation set for it, and stopping on the held-out fold itself would make the score look better than it is, so the cross-validated run uses the fixed tree count found here.
+
+### Five most important features of the random forest
+
+|   rank | impurity importance       | permutation importance (drop in R2)   |
+|-------:|:--------------------------|:--------------------------------------|
+|      1 | num__distance_km (0.667)  | num__distance_km (1.031)              |
+|      2 | num__avg_prep_min (0.129) | num__avg_prep_min (0.204)             |
+|      3 | num__dist_x_rain (0.057)  | num__dist_x_rain (0.088)              |
+|      4 | num__rider_load (0.030)   | num__rider_load (0.044)               |
+|      5 | num__is_peak (0.024)      | num__is_peak (0.043)                  |
+
+Top 5 by impurity: num__distance_km (0.667), num__avg_prep_min (0.129), num__dist_x_rain (0.057), num__rider_load (0.030), num__is_peak (0.024); top 5 by validation permutation drop in R²: num__distance_km (1.031), num__avg_prep_min (0.204), num__dist_x_rain (0.088), num__rider_load (0.044), num__is_peak (0.043). The two rankings can disagree because impurity reflects split gain on training data (which can favour continuous or high-cardinality features), whereas permutation importance measures the validation R² lost when a feature is shuffled. In this run both lists name the same five features in the same order.
