@@ -80,3 +80,139 @@ A predicted probability estimates how likely an order is to cancel, whereas the 
 | e) XGBoost (scale_pos_weight) |           0.1809 |        0.5799 |    0.2758 |        0.2498 |       0.0205 |         0.7713 |
 
 SMOTE runs strictly inside each training fold via imblearn.pipeline.Pipeline so synthetic minority examples never leak into the validation fold and inflate validation scores. The difference between a) LogReg (default) (0.2642 +/- 0.0398) and c) LogReg + SMOTE (in-fold) (0.2528 +/- 0.0341) is 0.0114, which is less than one fold standard deviation (0.0398), making this a near-tie—yet we still select a) LogReg (default) by the stated highest-mean-PR-AUC rule.
+
+<!-- CANCEL TREE -->
+
+## Task 13: interpretable decision tree and pruning
+
+The pruning settings were chosen by 5-fold stratified cross-validation on the training set (PR-AUC, seed 42). The test set is only used to report the figures below.
+
+| tree                      |   depth |   leaves |   train PR-AUC |   test PR-AUC |   gap (train minus test) |
+|:--------------------------|--------:|---------:|---------------:|--------------:|-------------------------:|
+| unpruned (no depth limit) |      21 |      748 |          1     |        0.0787 |                   0.9213 |
+| pruned                    |       6 |       35 |          0.248 |        0.2102 |                   0.0378 |
+
+Chosen pruning: {'model__max_depth': 6, 'model__min_samples_leaf': 50}.
+
+Root-node Gini impurity by hand, 1 - (p^2 + (1-p)^2) with p = 0.065426: 0.122291610. Library value: 0.122291610. The assertion that they agree within 1e-9 passed.
+
+Pruning from an unpruned tree (depth 21, 748 leaves; train PR-AUC 1.0000, test PR-AUC 0.0787, gap 0.9213) to {'model__max_depth': 6, 'model__min_samples_leaf': 50} (depth 6, 35 leaves; train PR-AUC 0.2480, test PR-AUC 0.2102, gap 0.0378) cuts the train-test PR-AUC gap by 0.8835, eliminating severe overfitting in exchange for a compact, interpretable rule set.
+
+### Rules of the pruned tree (depth at most 4)
+
+```
+|--- num__distance_km <= 1.52
+|   |--- cat__payment_mode_cod <= 0.50
+|   |   |--- num__order_value_inr <= 0.02
+|   |   |   |--- num__rider_load <= 0.36
+|   |   |   |   |--- num__dist_x_rain <= 1.33
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__dist_x_rain >  1.33
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- num__rider_load >  0.36
+|   |   |   |   |--- num__distance_km <= 1.02
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__distance_km >  1.02
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |--- num__order_value_inr >  0.02
+|   |   |   |--- num__rider_load <= 1.07
+|   |   |   |   |--- num__promo_used <= 0.44
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__promo_used >  0.44
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- num__rider_load >  1.07
+|   |   |   |   |--- num__distance_km <= 0.05
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__distance_km >  0.05
+|   |   |   |   |   |--- class: 0
+|   |--- cat__payment_mode_cod >  0.50
+|   |   |--- num__rider_load <= 1.78
+|   |   |   |--- num__order_value_inr <= 0.05
+|   |   |   |   |--- num__rider_load <= -0.35
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__rider_load >  -0.35
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- num__order_value_inr >  0.05
+|   |   |   |   |--- num__rider_load <= 0.36
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__rider_load >  0.36
+|   |   |   |   |   |--- class: 0
+|   |   |--- num__rider_load >  1.78
+|   |   |   |--- class: 0
+|--- num__distance_km >  1.52
+|   |--- num__rider_load <= 0.36
+|   |   |--- cat__payment_mode_cod <= 0.50
+|   |   |   |--- num__order_value_inr <= -0.00
+|   |   |   |   |--- num__price_tier <= -0.56
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |   |--- num__price_tier >  -0.56
+|   |   |   |   |   |--- truncated branch of depth 2
+|   |   |   |--- num__order_value_inr >  -0.00
+|   |   |   |   |--- num__hour_sin <= -0.47
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- num__hour_sin >  -0.47
+|   |   |   |   |   |--- class: 0
+|   |   |--- cat__payment_mode_cod >  0.50
+|   |   |   |--- class: 0
+|   |--- num__rider_load >  0.36
+|   |   |--- num__order_value_inr <= -0.16
+|   |   |   |--- num__distance_km <= 2.19
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__distance_km >  2.19
+|   |   |   |   |--- class: 0
+|   |   |--- num__order_value_inr >  -0.16
+|   |   |   |--- num__hour <= -0.76
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__hour >  -0.76
+|   |   |   |   |--- num__items <= 0.22
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- num__items >  0.22
+|   |   |   |   |   |--- class: 0
+
+```
+
+<!-- CANCEL THRESHOLD -->
+
+## Task 14: threshold chosen by business cost
+
+Expected cost = (120 x false negatives + 15 x false positives) / orders, shown per 1,000 orders in INR. Thresholds from 0.05 to 0.95 in steps of 0.01 (91 values) were swept on out-of-fold probabilities of the training set. Every fifth threshold and the chosen one are shown.
+
+|   threshold |   TN |   FP |   FN |   TP |   cost_per_1000 |   recall |   precision |
+|------------:|-----:|-----:|-----:|-----:|----------------:|---------:|------------:|
+|        0.05 | 5710 | 3232 |  147 |  479 |         6910.54 |   0.7652 |      0.1291 |
+|        0.1  | 7539 | 1403 |  280 |  346 |         5711.22 |   0.5527 |      0.1978 |
+|        0.13 | 8012 |  930 |  338 |  288 |         5697.12 |   0.4601 |      0.2365 |
+|        0.15 | 8198 |  744 |  375 |  251 |         5869.57 |   0.401  |      0.2523 |
+|        0.2  | 8518 |  424 |  442 |  184 |         6208.19 |   0.2939 |      0.3026 |
+|        0.25 | 8704 |  238 |  482 |  144 |         6418.27 |   0.23   |      0.377  |
+|        0.3  | 8792 |  150 |  516 |  110 |         6706.73 |   0.1757 |      0.4231 |
+|        0.35 | 8844 |   98 |  546 |   80 |         7001.46 |   0.1278 |      0.4494 |
+|        0.4  | 8873 |   69 |  566 |   60 |         7206.84 |   0.0958 |      0.4651 |
+|        0.45 | 8895 |   47 |  578 |   48 |         7322.85 |   0.0767 |      0.5053 |
+|        0.5  | 8908 |   34 |  594 |   32 |         7503.14 |   0.0511 |      0.4848 |
+|        0.55 | 8917 |   25 |  606 |   20 |         7639.53 |   0.0319 |      0.4444 |
+|        0.6  | 8928 |   14 |  613 |   13 |         7710.08 |   0.0208 |      0.4815 |
+|        0.65 | 8935 |    7 |  618 |    8 |         7761.81 |   0.0128 |      0.5333 |
+|        0.7  | 8938 |    4 |  621 |    5 |         7794.73 |   0.008  |      0.5556 |
+|        0.75 | 8939 |    3 |  622 |    4 |         7805.71 |   0.0064 |      0.5714 |
+|        0.8  | 8941 |    1 |  623 |    3 |         7815.11 |   0.0048 |      0.75   |
+|        0.85 | 8942 |    0 |  623 |    3 |         7813.55 |   0.0048 |      1      |
+|        0.9  | 8942 |    0 |  625 |    1 |         7838.63 |   0.0016 |      1      |
+|        0.95 | 8942 |    0 |  626 |    0 |         7851.17 |   0      |      0      |
+
+Chosen threshold: 0.13. It is saved in models/cancel_threshold.json.
+
+### Test-set result at the fixed threshold and at 0.5
+
+| threshold             |   TN |   FP |   FN |   TP |   cost_per_1000 |   recall |   precision |
+|:----------------------|-----:|-----:|-----:|-----:|----------------:|---------:|------------:|
+| 0.13 (chosen by cost) | 2003 |  232 |   76 |   81 |         5267.56 |   0.5159 |      0.2588 |
+| 0.50 (default)        | 2228 |    7 |  144 |   13 |         7267.98 |   0.0828 |      0.65   |
+
+For reference, flagging nobody would cost 7876.3 INR per 1,000 orders on the test set.
+
+Because a missed cancellation costs INR 120 versus INR 15 for a proactive confirmation call, lowering the threshold from 0.50 to 0.13 raises test recall from 0.0828 to 0.5159 and cuts test operating cost from 7,268.0 to 5,267.6 INR per 1,000 orders (well below the 7,876.3 INR/1,000 cost of flagging nobody), accepting more false-positive calls (232 vs. 7) to prevent costly missed cancellations.
+
+## Task 16: saved artefacts
+
+models/cancel_pipeline.joblib (3.6 KB, under 25 MB, build_features as its first step) and models/cancel_threshold.json.

@@ -1,0 +1,7 @@
+{
+  "threshold": 0.13,
+  "chosen_on": "out-of-fold predicted probabilities on the training set",
+  "model": "LogisticRegression, default settings",
+  "false_negative_cost_inr": 120,
+  "false_positive_cost_inr": 15
+}
