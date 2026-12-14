@@ -180,3 +180,81 @@ Early stopping selected best iteration 164 (165 boosting rounds), reaching a val
 |      5 | num__is_peak (0.024)      | num__is_peak (0.043)                  |
 
 Top 5 by impurity: num__distance_km (0.667), num__avg_prep_min (0.129), num__dist_x_rain (0.057), num__rider_load (0.030), num__is_peak (0.024); top 5 by validation permutation drop in R²: num__distance_km (1.031), num__avg_prep_min (0.204), num__dist_x_rain (0.088), num__rider_load (0.044), num__is_peak (0.043). The two rankings can disagree because impurity reflects split gain on training data (which can favour continuous or high-cardinality features), whereas permutation importance measures the validation R² lost when a feature is shuffled. In this run both lists name the same five features in the same order.
+
+<!-- ETA TUNING -->
+
+## Task 6: tuning, validation protocol and the final model
+
+Nothing was chosen with the test set. Every choice below uses 5-fold cross-validation on the training set (shuffled, seed 42) and the ETA validation split. The test set is used once, for the FINAL row of the experiment log.
+
+ElasticNet grid search across 15 combinations reached a best 5-fold CV RMSE of 5.4173 minutes ({'model__alpha': 0.01, 'model__l1_ratio': 0.9}), while 20 sampled XGBoost configurations reached a best 5-fold CV RMSE of 5.5128 minutes ({'model__colsample_bytree': np.float64(0.9400154311159197), 'model__learning_rate': np.float64(0.05629640596298163), 'model__max_depth': 2, 'model__min_child_weight': 7, 'model__n_estimators': 506, 'model__subsample': np.float64(0.8675365010654429)}), comparing a regularised linear model against non-linear gradient-boosted trees without touching the test set.
+
+### Exhaustive grid search: ElasticNet, 15 combinations
+
+|   candidate |   alpha |   l1_ratio |   cv_rmse_mean |   cv_rmse_std |   val_rmse |
+|------------:|--------:|-----------:|---------------:|--------------:|-----------:|
+|           1 |  0.0003 |        0.1 |         5.4198 |        0.1684 |     5.4218 |
+|           2 |  0.0003 |        0.5 |         5.4197 |        0.1683 |     5.4222 |
+|           3 |  0.0003 |        0.9 |         5.4196 |        0.1683 |     5.4225 |
+|           4 |  0.001  |        0.1 |         5.4201 |        0.1686 |     5.4195 |
+|           5 |  0.001  |        0.5 |         5.4194 |        0.1684 |     5.4203 |
+|           6 |  0.001  |        0.9 |         5.419  |        0.1683 |     5.4213 |
+|           7 |  0.003  |        0.1 |         5.4238 |        0.1693 |     5.416  |
+|           8 |  0.003  |        0.5 |         5.4201 |        0.1688 |     5.4166 |
+|           9 |  0.003  |        0.9 |         5.4178 |        0.1683 |     5.4184 |
+|          10 |  0.01   |        0.1 |         5.4556 |        0.1719 |     5.4284 |
+|          11 |  0.01   |        0.5 |         5.4329 |        0.1698 |     5.4155 |
+|          12 |  0.01   |        0.9 |         5.4173 |        0.1687 |     5.4125 |
+|          13 |  0.03   |        0.1 |         5.5789 |        0.1774 |     5.5206 |
+|          14 |  0.03   |        0.5 |         5.5035 |        0.1739 |     5.4597 |
+|          15 |  0.03   |        0.9 |         5.4299 |        0.1698 |     5.4099 |
+
+### Randomised search: XGBoost, 20 sampled configurations
+
+|   candidate |   colsample_bytree |   learning_rate |   max_depth |   min_child_weight |   n_estimators |   subsample |   cv_rmse_mean |   cv_rmse_std |   val_rmse |
+|------------:|-------------------:|----------------:|------------:|-------------------:|---------------:|------------:|---------------:|--------------:|-----------:|
+|           1 |             0.7498 |          0.1785 |           4 |                  8 |            288 |      0.8387 |         5.7756 |        0.1911 |     5.7838 |
+|           2 |             0.7783 |          0.0252 |           4 |                  8 |            472 |      0.8404 |         5.5428 |        0.1808 |     5.5101 |
+|           3 |             0.8832 |          0.021  |           3 |                  8 |            591 |      0.9754 |         5.5251 |        0.1757 |     5.5088 |
+|           4 |             0.6003 |          0.1964 |           2 |                  6 |            352 |      0.7728 |         5.5693 |        0.194  |     5.5457 |
+|           5 |             0.7165 |          0.0818 |           3 |                  3 |            463 |      0.8057 |         5.5832 |        0.186  |     5.5593 |
+|           6 |             0.837  |          0.0223 |           4 |                  7 |            120 |      0.7802 |         6.2179 |        0.2081 |     6.1441 |
+|           7 |             0.6053 |          0.1751 |           3 |                  9 |            445 |      0.6391 |         5.7012 |        0.1908 |     5.6704 |
+|           8 |             0.8737 |          0.0551 |           5 |                  8 |            530 |      0.6693 |         5.712  |        0.1721 |     5.6992 |
+|           9 |             0.7564 |          0.0304 |           5 |                  2 |            489 |      0.6832 |         5.5921 |        0.1768 |     5.5536 |
+|          10 |             0.8271 |          0.0215 |           3 |                  2 |            301 |      0.9579 |         5.6319 |        0.1911 |     5.5843 |
+|          11 |             0.8392 |          0.1671 |           5 |                  9 |            289 |      0.7301 |         5.9467 |        0.1692 |     5.8822 |
+|          12 |             0.7555 |          0.0374 |           6 |                  8 |            509 |      0.9861 |         5.6852 |        0.1794 |     5.6622 |
+|          13 |             0.8428 |          0.0378 |           6 |                  1 |            444 |      0.9948 |         5.688  |        0.1582 |     5.6647 |
+|          14 |             0.9089 |          0.0316 |           4 |                  3 |            180 |      0.8845 |         5.5842 |        0.1847 |     5.5345 |
+|          15 |             0.9161 |          0.0807 |           3 |                  7 |            140 |      0.966  |         5.5526 |        0.1874 |     5.5237 |
+|          16 |             0.94   |          0.0563 |           2 |                  7 |            506 |      0.8675 |         5.5128 |        0.1816 |     5.4949 |
+|          17 |             0.8664 |          0.078  |           4 |                  3 |            548 |      0.7532 |         5.7108 |        0.1764 |     5.7088 |
+|          18 |             0.9887 |          0.1412 |           6 |                  7 |            354 |      0.7024 |         6.0761 |        0.1492 |     6.0584 |
+|          19 |             0.6162 |          0.1027 |           3 |                  3 |            162 |      0.9583 |         5.5422 |        0.1764 |     5.504  |
+|          20 |             0.7901 |          0.0732 |           5 |                  5 |            506 |      0.8418 |         5.7627 |        0.1682 |     5.7568 |
+
+### Final model
+
+| item                             | value                                          |
+|:---------------------------------|:-----------------------------------------------|
+| chosen model                     | ElasticNet (grid search)                       |
+| chosen settings                  | {'model__alpha': 0.01, 'model__l1_ratio': 0.9} |
+| cross-validated RMSE (5-fold)    | 5.417                                          |
+| RMSE on the ETA validation split | 5.413                                          |
+| baseline test RMSE               | 14.750                                         |
+| FINAL test RMSE                  | 5.576                                          |
+| FINAL test MAE                   | 4.144                                          |
+| FINAL test R2                    | 0.8571                                         |
+| reduction against the baseline   | 62.2 percent                                   |
+| 30 percent target met            | yes                                            |
+
+ElasticNet (grid search) achieved the lowest cross-validated RMSE (5.417 min; validation split RMSE 5.413 min) and recorded a final test RMSE of 5.576 minutes (MAE 4.144 min, R² 0.8571), which exceeds the 30% reduction target (achieving 62.2% vs. the 14.750-minute baseline); test metrics were computed once on the held-out test set for this FINAL entry.
+
+## Task 8: saved artefact
+
+File: models/eta_pipeline.joblib, size 0.00 MB (limit 25 MB), saved with joblib compress=3.
+
+SHA-256: 968319fd117e977d85801019b3a561de4c391db7045c336e11b17a644adbfed9
+
+The file was reloaded and predicted five rows of data/test.csv with the same values as the in-memory model. A model file must never be loaded from an untrusted source, because loading it can run arbitrary code.
