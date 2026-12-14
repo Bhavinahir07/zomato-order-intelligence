@@ -216,3 +216,35 @@ Because a missed cancellation costs INR 120 versus INR 15 for a proactive confir
 ## Task 16: saved artefacts
 
 models/cancel_pipeline.joblib (3.6 KB, under 25 MB, build_features as its first step) and models/cancel_threshold.json.
+
+<!-- CANCEL SHAP -->
+
+## Task 15: SHAP explanations and margin check
+
+Base raw margin (expected value): +0.1329. Verified additivity (`base + sum(SHAP) == raw_margin` within `1e-4`) on the highest-risk, near-median, and lowest-risk test orders.
+
+### Top 5 global features by mean |SHAP|
+
+|   rank | feature               |   mean_abs_shap |
+|-------:|:----------------------|----------------:|
+|      1 | num__rider_load       |          0.4928 |
+|      2 | num__order_value_inr  |          0.4415 |
+|      3 | num__distance_km      |          0.4362 |
+|      4 | cat__payment_mode_cod |          0.4074 |
+|      5 | num__promo_used       |          0.2393 |
+
+### Three test orders: raw margin additivity check
+
+| profile      |   order_id |   prob_cancel |   base_margin |   sum_shap |   reconstructed_margin |   actual_margin |   abs_diff |
+|:-------------|-----------:|--------------:|--------------:|-----------:|-----------------------:|----------------:|-----------:|
+| highest-risk |     106784 |        0.9448 |        0.1329 |     2.7073 |                 2.8402 |          2.8402 |      1e-06 |
+| near-median  |     111496 |        0.2457 |        0.1329 |    -1.2546 |                -1.1216 |         -1.1216 |      0     |
+| lowest-risk  |     104266 |        0.0086 |        0.1329 |    -4.882  |                -4.7491 |         -4.7491 |      2e-06 |
+
+### Plain-language order explanations
+
+- **Highest-risk order (`106784`, P(cancel) = 0.9448):** Base log-odds starts at +0.133 and shifts to +2.840; `num__distance_km` pushes cancellation risk up most (+0.872), while `num__avg_prep_min` pulls risk down most (-0.115).
+- **Near-median order (`111496`, P(cancel) = 0.2457):** Base log-odds starts at +0.133 and shifts to -1.122; `num__order_value_inr` pushes cancellation risk up most (+0.304), while `num__promo_used` pulls risk down most (-0.450).
+- **Lowest-risk order (`104266`, P(cancel) = 0.0086):** Base log-odds starts at +0.133 and shifts to -4.749; `num__price_tier` pushes cancellation risk up most (+0.083), while `num__rider_load` pulls risk down most (-1.246).
+
+SHAP TreeExplainer on the leak-free XGBoost classifier shows raw-margin additivity holds within 1e-4 across highest-risk (order 106784, margin +2.8402, diff 0.000001), near-median (order 111496, margin -1.1216, diff 0.000000), and lowest-risk (order 104266, margin -4.7491, diff 0.000002) test orders from base margin +0.1329. Globally, rider load (0.4928), order value (0.4415), distance (0.4362), COD payment mode (0.4074), and promo usage (0.2393) lead mean |SHAP|, giving operations clear signals to prioritise verification on high-risk orders while treating model scores as decision support rather than automatic cancellations.
