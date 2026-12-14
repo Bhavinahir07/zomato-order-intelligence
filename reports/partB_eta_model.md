@@ -187,7 +187,7 @@ Top 5 by impurity: num__distance_km (0.667), num__avg_prep_min (0.129), num__dis
 
 Nothing was chosen with the test set. Every choice below uses 5-fold cross-validation on the training set (shuffled, seed 42) and the ETA validation split. The test set is used once, for the FINAL row of the experiment log.
 
-ElasticNet grid search across 15 combinations reached a best 5-fold CV RMSE of 5.4173 minutes ({'model__alpha': 0.01, 'model__l1_ratio': 0.9}), while 20 sampled XGBoost configurations reached a best 5-fold CV RMSE of 5.5128 minutes ({'model__colsample_bytree': np.float64(0.9400154311159197), 'model__learning_rate': np.float64(0.05629640596298163), 'model__max_depth': 2, 'model__min_child_weight': 7, 'model__n_estimators': 506, 'model__subsample': np.float64(0.8675365010654429)}), comparing a regularised linear model against non-linear gradient-boosted trees without touching the test set.
+ElasticNet grid search across 15 combinations reached a best 5-fold CV RMSE of 5.4173 minutes ({'alpha': 0.01, 'l1_ratio': 0.9}), while 20 sampled XGBoost configurations reached a best 5-fold CV RMSE of 5.5128 minutes ({'colsample_bytree': 0.94, 'learning_rate': 0.0563, 'max_depth': 2, 'min_child_weight': 7, 'n_estimators': 506, 'subsample': 0.8675}), comparing a regularised linear model against non-linear gradient-boosted trees without touching the test set.
 
 ### Exhaustive grid search: ElasticNet, 15 combinations
 
@@ -249,7 +249,7 @@ ElasticNet grid search across 15 combinations reached a best 5-fold CV RMSE of 5
 | reduction against the baseline   | 62.2 percent                                   |
 | 30 percent target met            | yes                                            |
 
-ElasticNet (grid search) achieved the lowest cross-validated RMSE (5.417 min; validation split RMSE 5.413 min) and recorded a final test RMSE of 5.576 minutes (MAE 4.144 min, R² 0.8571), which exceeds the 30% reduction target (achieving 62.2% vs. the 14.750-minute baseline); test metrics were computed once on the held-out test set for this FINAL entry.
+Of the two tuned finalists, ElasticNet (grid search) had the lower cross-validated RMSE (5.417 min; validation split RMSE 5.413 min) and recorded a final test RMSE of 5.576 minutes (MAE 4.144 min, R² 0.8571), which meets the target of at least a 30% reduction (a 62.2% reduction against the baseline test RMSE of 14.750 minutes); test metrics were computed once on the held-out test set for this FINAL entry.
 
 ## Task 8: saved artefact
 
@@ -258,3 +258,32 @@ File: models/eta_pipeline.joblib, size 0.00 MB (limit 25 MB), saved with joblib 
 SHA-256: 968319fd117e977d85801019b3a561de4c391db7045c336e11b17a644adbfed9
 
 The file was reloaded and predicted five rows of data/test.csv with the same values as the in-memory model. A model file must never be loaded from an untrusted source, because loading it can run arbitrary code.
+
+<!-- ETA RESIDUALS -->
+
+## Task 7: residual and segment analysis
+
+Test-set residuals (actual minus predicted): mean +0.007 min, standard deviation 5.578 min, RMSE 5.576 min.
+
+Distance bands: short up to 3 km, medium over 3 to 6 km, long over 6 km (the same cut points as the distance_band feature). Orders with a missing distance fall in no band and are reported in their own row.
+
+### By city
+
+| city      |   orders |   rmse_min |   residual_mean |   residual_sd |
+|:----------|---------:|-----------:|----------------:|--------------:|
+| Bengaluru |      518 |      5.288 |           0.017 |         5.293 |
+| Delhi     |      450 |      5.479 |           0.157 |         5.483 |
+| Hyderabad |      426 |      5.42  |          -0.074 |         5.426 |
+| Mumbai    |      525 |      5.423 |           0.192 |         5.424 |
+| Pune      |      473 |      6.243 |          -0.282 |         6.243 |
+
+### By distance band
+
+| distance_band               |   orders |   rmse_min |   residual_mean |   residual_sd |
+|:----------------------------|---------:|-----------:|----------------:|--------------:|
+| short (up to 3.0 km)        |      950 |      4.35  |          -0.051 |         4.352 |
+| medium (over 3.0 to 6.0 km) |      866 |      4.944 |          -0.071 |         4.947 |
+| long (over 6.0 km)          |      485 |      5.919 |          -0.047 |         5.925 |
+| distance missing            |       91 |     14.158 |           1.629 |        14.142 |
+
+On the test set the residual mean is +0.007 min, the standard deviation is 5.578 min and the RMSE is 5.576 min. The residual standard deviation rises from 4.35 min on short trips to 5.92 min on long trips. The weakest distance segment is 'distance missing' (RMSE 14.16 min) and the weakest city is Pune (RMSE 6.24 min). In business terms, a typical delivery estimate is off by roughly 5.58 minutes, and Error spread widens with distance as residual SD rises from 4.35 min on short trips to 5.92 min on long trips, so displaying a wider ETA window or range on longer deliveries is more honest than a single fixed-width point number. As for limitations, the model is least reliable in 'distance missing' (RMSE 14.16 min, with Pune highest among cities at 6.24 min) where trip variability is harder to capture. In addition, because it relies on historical tabular features and imputed inputs, it can miss sudden real-time traffic or kitchen spikes.

@@ -24,6 +24,12 @@ X_train, y_train = train.drop(columns=[TARGET]), train[TARGET]
 X_test, y_test = test.drop(columns=[TARGET]), test[TARGET]
 cv = KFold(n_splits=5, shuffle=True, random_state=42)
 
+def tidy(params):
+    clean = {}
+    for key, value in params.items():
+        value = value.item() if hasattr(value, "item") else value
+        clean[key.replace("model__", "")] = round(value, 4) if isinstance(value, float) else value
+    return clean
 
 def log_search(prefix, label, search, base_pipe):
     results = search.cv_results_
@@ -124,17 +130,17 @@ best_rand_rmse = -rand.best_score_
 
 note_search = (
     f"ElasticNet grid search across 15 combinations reached a best 5-fold CV RMSE of {best_grid_rmse:.4f} minutes "
-    f"({grid.best_params_}), while 20 sampled XGBoost configurations reached a best 5-fold CV RMSE of {best_rand_rmse:.4f} minutes "
-    f"({rand.best_params_}), comparing a regularised linear model against non-linear gradient-boosted trees without touching the test set."
+    f"({tidy(grid.best_params_)}), while 20 sampled XGBoost configurations reached a best 5-fold CV RMSE of {best_rand_rmse:.4f} minutes "
+    f"({tidy(rand.best_params_)}), comparing a regularised linear model against non-linear gradient-boosted trees without touching the test set."
 )
 
 target_met_text = (
-    f"exceeds the 30% reduction target (achieving {reduction:.1f}% vs. the {baseline_rmse:.3f}-minute baseline)"
+    f"meets the target of at least a 30% reduction (a {reduction:.1f}% reduction against the baseline test RMSE of {baseline_rmse:.3f} minutes)"
     if reduction >= 30
-    else f"falls short of the 30% reduction target (achieving {reduction:.1f}% vs. the {baseline_rmse:.3f}-minute baseline)"
+    else f"falls short of the target of at least a 30% reduction (a {reduction:.1f}% reduction against the baseline test RMSE of {baseline_rmse:.3f} minutes)"
 )
 note_final = (
-    f"{name} achieved the lowest cross-validated RMSE ({chosen_cv:.3f} min; validation split RMSE {chosen_val:.3f} min) "
+    f"Of the two tuned finalists, {name} had the lower cross-validated RMSE ({chosen_cv:.3f} min; validation split RMSE {chosen_val:.3f} min) "
     f"and recorded a final test RMSE of {test_rmse:.3f} minutes (MAE {test_mae:.3f} min, R² {test_r2:.4f}), which "
     f"{target_met_text}; test metrics were computed once on the held-out test set for this FINAL entry."
 )
