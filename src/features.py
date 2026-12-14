@@ -51,7 +51,7 @@ def get_freq_counts(train):
     return train["restaurant_id"].value_counts().to_dict()
 
 
-def make_preprocessor(linear):
+def make_preprocessor(linear, extra_numeric=()):
     numeric = Pipeline(
         [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
     )
@@ -61,14 +61,16 @@ def make_preprocessor(linear):
             ("onehot", OneHotEncoder(drop="first" if linear else None, handle_unknown="ignore")),
         ]
     )
-    return ColumnTransformer([("num", numeric, NUMERIC), ("cat", categorical, CATEGORICAL)])
+    return ColumnTransformer(
+        [("num", numeric, NUMERIC + list(extra_numeric)), ("cat", categorical, CATEGORICAL)]
+    )
 
 
-def make_pipeline(model, freq_counts, linear):
+def make_pipeline(model, freq_counts, linear, extra_numeric=()):
     return Pipeline(
         [
             ("features", FunctionTransformer(build_features, kw_args={"freq_counts": freq_counts})),
-            ("prep", make_preprocessor(linear)),
+            ("prep", make_preprocessor(linear, extra_numeric)),
             ("model", model),
         ]
     )
