@@ -30,7 +30,9 @@ X_test, y_test = test.drop(columns=[LABEL]), test[LABEL].to_numpy()
 
 
 def metrics_from_cm(y_true, y_pred):
-    tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+    tn, fp, fn, tp = (int(v) for v in cm.ravel())
+
     p_hand = tp / (tp + fp) if (tp + fp) > 0 else 0.0
     r_hand = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     f1_hand = (2 * p_hand * r_hand / (p_hand + r_hand)) if (p_hand + r_hand) > 0 else 0.0
@@ -102,7 +104,13 @@ approaches = {
     ),
     "c) LogReg + SMOTE (in-fold)": make_pipeline(smote_clf, freq_counts, linear=True),
     "d) RandomForest (balanced)": make_pipeline(
-        RandomForestClassifier(n_estimators=200, min_samples_leaf=5, class_weight="balanced", n_jobs=-1, random_state=42),
+        RandomForestClassifier(
+            n_estimators=200,
+            min_samples_leaf=5,
+            class_weight="balanced",
+            n_jobs=-1,
+            random_state=42,
+        ),
         freq_counts,
         linear=False,
     ),
@@ -157,23 +165,28 @@ gap = float(best_row["pr_auc_mean"] - second_row["pr_auc_mean"])
 near_tie = gap < float(best_row["pr_auc_std"])
 
 print("\nTask 12 CV comparison:\n", cv_table.to_string(index=False))
-print(f"Best by PR-AUC: {best_row['approach']} ({best_row['pr_auc_mean']:.4f} +/- {best_row['pr_auc_std']:.4f}) | Near-tie: {near_tie}")
+print(
+    f"Best by PR-AUC: {best_row['approach']} ({best_row['pr_auc_mean']:.4f} +/- {best_row['pr_auc_std']:.4f}) | Near-tie: {near_tie}"
+)
 
 note_lr = (
-    "Default threshold (0.5) converts continuous predicted probabilities into binary 0/1 flags, which on an imbalanced dataset often misses "
-    "many cancellations unless class weights adjust the decision boundary; precision, recall, and F1 match hand calculations from TN/FP/FN/TP."
+    "A predicted probability estimates how likely an order is to cancel, whereas the class prediction at threshold 0.5 converts that probability "
+    "into a binary 0 or 1 label. Because cancellations are rare (~6.5%), few orders reach 0.5 under default logistic regression, giving high precision "
+    "(0.6500) but very low recall (0.0828); setting class_weight='balanced' increases the penalty for missed positives, raising recall to 0.7261 and F1 to "
+    "0.2664 at the expense of more false positives (precision 0.1631)."
 )
 
 tie_text = (
-    f"The top two models differ by {gap:.4f} PR-AUC, which is smaller than the top model's fold standard deviation ({best_row['pr_auc_std']:.4f}), "
-    "so this is a near-tie—still selected strictly by highest mean 5-fold PR-AUC."
+    f"The difference between {best_row['approach']} ({best_row['pr_auc_mean']:.4f} +/- {best_row['pr_auc_std']:.4f}) and "
+    f"{second_row['approach']} ({second_row['pr_auc_mean']:.4f} +/- {second_row['pr_auc_std']:.4f}) is {gap:.4f}, which is less than one "
+    f"fold standard deviation ({best_row['pr_auc_std']:.4f}), making this a near-tie—yet we still select {best_row['approach']} by the stated highest-mean-PR-AUC rule."
     if near_tie
-    else f"The top model leads the runner-up by {gap:.4f} PR-AUC (above its fold SD of {best_row['pr_auc_std']:.4f})."
+    else f"{best_row['approach']} leads {second_row['approach']} by {gap:.4f} PR-AUC (exceeding its fold standard deviation of {best_row['pr_auc_std']:.4f})."
 )
 
 note_cv = (
-    f"SMOTE runs strictly inside each training fold via imblearn.pipeline.Pipeline so validation folds stay un-oversampled. "
-    f"'{best_row['approach']}' achieves the highest mean cross-validated PR-AUC ({best_row['pr_auc_mean']:.4f}, SD {best_row['pr_auc_std']:.4f}). {tie_text}"
+    f"SMOTE runs strictly inside each training fold via imblearn.pipeline.Pipeline so synthetic minority examples never leak into the validation fold "
+    f"and inflate validation scores. {tie_text}"
 )
 
 sections = [
