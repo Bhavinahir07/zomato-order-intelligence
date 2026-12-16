@@ -70,3 +70,28 @@ Query restricted by metadata (category RF, refund policies only): 'How long does
    - **Ranks:** Dense = `5`, BM25 = `miss`, RRF (`k=60`) = `10`, RRF + Rerank = `6`.
    - **Cause:** Vocabulary mismatch—the query says `"delivery partner"` and `"not picking up calls"`, whereas `ZPOL-DL-02` says `"rider"` and `"cannot be reached for 10 minutes"`. BM25 gets zero term overlap (`miss`) and dense ranks it `#5`, so no retriever reaches the top 3.
    - **What would fix it:** Query rewriting or a domain alias dictionary mapping `"delivery partner"` <-> `"rider"` and `"not picking up calls"` <-> `"cannot be reached"`.
+
+<!-- RAG_EVAL -->
+## Task 4 — Grounded Answers and Similarity-Threshold Guardrail
+
+### Threshold Sweep (`0.25` to `0.50`)
+
+|   Threshold | Golden Answered   | OOS Refused   | Combined Correct Rate   |
+|------------:|:------------------|:--------------|:------------------------|
+|        0.25 | 100.00% (16/16)   | 37.50% (3/8)  | 79.17% (19/24)          |
+|        0.3  | 100.00% (16/16)   | 75.00% (6/8)  | 91.67% (22/24)          |
+|        0.35 | 81.25% (13/16)    | 75.00% (6/8)  | 79.17% (19/24)          |
+|        0.4  | 75.00% (12/16)    | 87.50% (7/8)  | 79.17% (19/24)          |
+|        0.45 | 68.75% (11/16)    | 100.00% (8/8) | 79.17% (19/24)          |
+|        0.5  | 37.50% (6/16)     | 100.00% (8/8) | 58.33% (14/24)          |
+
+### Threshold Selection & Trade-offs
+
+- **Selected Threshold:** `0.30` (highest combined rate among candidates, breaking ties toward the lower threshold).
+- **Why too low is harmful:** A low threshold lets off-topic or weakly matched queries reach the LLM, increasing false positives (answering ungrounded or out-of-scope questions instead of refusing).
+- **Why too high is harmful:** A high threshold over-refuses valid in-scope customer questions whose phrasing or exact terms have lower cosine similarity to `help_center.json`, lowering the golden answered rate.
+
+### Sample Outputs at Threshold `0.30`
+
+- **In-scope sample (`I never received the paneer roll I paid for, can I get compensated?`):** I don't have enough information to determine if you can receive compensation for your paneer roll. The provided policies do not mention any specific issue with receiving a product or service. To address this question accurately, we would need more details about when and how the order was placed, as well as whether there were any issues during the ordering process or upon receipt of the item. Without additional context, it's not possible to provide a definitive answer based solely on the given policies.
+- **Out-of-scope sample (`Do you deliver to London?`):** I do not have information about whether deliveries are made to London or any other specific location outside India. The policies mentioned pertain solely to deliveries within India and do not address international locations. Therefore, based on the given context, I cannot confirm if deliveries are made to London.

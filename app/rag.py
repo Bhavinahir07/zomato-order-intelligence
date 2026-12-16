@@ -1,44 +1,50 @@
+from pathlib import Path
+
 from app.llm import generate
-from app.retrieval import dense_search
+from app.retrieval import dense_search, rerank_search
 
-RAG_PROMPT_TEMPLATE = """Answer the question in 1 to 2 concise sentences using ONLY the exact facts in the Policies below.
-Rules:
-- Cite the matching policy ID in brackets (e.g., [ZPOL-RF-01]).
-- Do NOT add extra steps, tips, or details not explicitly written in the Policies.
-- If none of the Policies answer the question, reply ONLY: "I don't have a specific policy covering that in our help center."
-
-Policies:
-{context}
-
-Question: {question}
-Answer (1-2 sentences, cite policy ID):"""
+ROOT = Path(__file__).resolve().parent.parent
+PROMPT_PATH = ROOT / "prompts" / "rag_answer.txt"
+REFUSAL_MESSAGE = "I don't have information about that. Please contact support."
 
 
-def answer_question(
+def load_rag_prompt() -> str:
+    return PROMPT_PATH.read_text(encoding="utf-8")
+
+
+def top_dense_similarity(question: str) -> float:
+    hits = dense_search(question, k=1)
+    if not hits:
+        return 0.0
+    return float(hits[0]["similarity"])
+
+
+def answer(
     question: str,
     k: int = 3,
-    category: str | None = None,
-    min_similarity: float = 0.25,
-    max_new_tokens: int = 128,
+    threshold: float = 0.35,
+    max_new_tokens: int = 160,
 ) -> dict:
-    hits = dense_search(question, k=k, category=category)
-    relevant = [h for h in hits if h["similarity"] >= min_similarity]
-
-    if not relevant:
+    top_sim = top_dense_similarity(question)
+    if top_sim < threshold:
         return {
             "question": question,
-            "answer": "I don't have a specific policy covering that in our help center.",
-            "sources": hits,
-            "grounded": False,
+            "answer": REFUSAL_MESSAGE,
+            "refused": True,
+            "top_dense_similarity": top_sim,
+            "sources": [],
         }
 
-    context = "\n".join(f"- {h['text']}" for h in relevant)
-    prompt = RAG_PROMPT_TEMPLATE.format(context=context, question=question)
-    answer = generate(prompt, max_new_tokens=max_new_tokens)
+    retrieved = rerank_search(question, k=10)[:k]
+    context = "\n".join(f"- {item['text']}" for item in retrieved)
+    prompt_template = load_rag_prompt()
+    prompt = prompt_template.format(context=context, question=question)
+    response = generate(prompt, max_new_tokens=max_new_tokens)
 
     return {
         "question": question,
-        "answer": answer,
-        "sources": relevant,
-        "grounded": True,
+        "answer": response,
+        "refused": False,
+        "top_dense_similarity": top_sim,
+        "sources": retrieved,
     }
