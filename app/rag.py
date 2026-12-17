@@ -22,7 +22,7 @@ def top_dense_similarity(question: str) -> float:
 def answer(
     question: str,
     k: int = 3,
-    threshold: float = 0.35,
+    threshold: float = 0.30,
     max_new_tokens: int = 160,
 ) -> dict:
     top_sim = top_dense_similarity(question)

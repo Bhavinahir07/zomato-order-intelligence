@@ -116,6 +116,10 @@ def main() -> None:
         "Leakage detected: one or more few-shot example texts appear in the 100 eval tickets!"
     )
 
+
+    few_prompt = Path("prompts/triage_few_shot.txt").read_text(encoding="utf-8")
+    assert all(t in few_prompt for t in FEW_SHOT_TEXTS), "Few-shot prompt and list differ"
+
     zero_shot_metrics = evaluate_prompt(eval_df, Path("prompts/triage_zero_shot.txt"), "Zero-Shot")
     few_shot_metrics = evaluate_prompt(eval_df, Path("prompts/triage_few_shot.txt"), "Few-Shot")
 
