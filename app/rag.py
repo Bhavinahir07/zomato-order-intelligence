@@ -5,7 +5,7 @@ from app.retrieval import dense_search, rerank_search
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT_PATH = ROOT / "prompts" / "rag_answer.txt"
-REFUSAL_MESSAGE = "I don't have information about that. Please contact support."
+REFUSAL= "I don't have information about that. Please contact support."
 
 
 def load_rag_prompt() -> str:

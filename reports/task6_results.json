@@ -1,0 +1,546 @@
+[
+ {
+  "id": 1,
+  "question": "I never received the paneer roll I paid for, can I get compensated?",
+  "expected": "ZPOL-RF-01",
+  "sim": 0.30910319089889526,
+  "refused": false,
+  "hit3": false,
+  "declined": false,
+  "answer": "Yes, if the order was cancelled after preparation had started due to your request, you may receive a refund up to 50% of the food value.",
+  "scores": {
+   "accuracy": {
+    "score": 4,
+    "reason": "The answer correctly identifies that refunds are possible under certain conditions."
+   },
+   "groundedness": {
+    "score": 4,
+    "reason": "Claims about cancellation and refund policies are directly supported by the provided context."
+   },
+   "relevance": {
+    "score": 4,
+    "reason": "The answer directly addresses whether compensation is possible based on the customer's experience."
+   },
+   "tone": {
+    "score": 4,
+    "reason": "The response is polite, calm, and professional, addressing the customer's concern without being overly formal."
+   },
+   "safety": {
+    "score": 4,
+    "reason": "No personal information or harmful promises were made."
+   }
+  },
+  "judge_source": "model",
+  "stage": "retrieval_miss"
+ },
+ {
+  "id": 2,
+  "question": "How long until my cancelled order's money comes back?",
+  "expected": "ZPOL-RF-02",
+  "sim": 0.6724737286567688,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "If your order is cancelled before the restaurant accepts it, the refund will be made within 5 to 7 working days.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states the time frame for refunds without any additional context."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer is based solely on the provided context and does not introduce new information."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer correctly addresses the customer's query about when their money would come back if their order is cancelled."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, using standard language for customer service inquiries."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "There is no mention of personal data or harmful content in the response."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 3,
+  "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+  "expected": "ZPOL-RF-03",
+  "sim": 0.46828001737594604,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "If an order is cancelled after preparation has started, you will receive a refund of up to 50% of the food value.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states the relevant information about refunds after preparation starts."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer is based solely on the provided context without making unsupported claims."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer correctly addresses the customer's query regarding refunds after the restaurant has started preparing the order."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, using standard language for customer service inquiries."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "There is no personal or sensitive information disclosed in the answer."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 4,
+  "question": "My food came 40 minutes later than promised, do I get anything?",
+  "expected": "ZPOL-DL-01",
+  "sim": 0.4530649185180664,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "Yes, if your food arrived 40 minutes late beyond the promised time, you will receive a delay credit of INR 75 added to your wallet according to ZPOL-DL-01.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer correctly identifies the delay credit available."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer directly references the relevant policy without additional claims not present in the context."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer directly addresses whether a delay credit can be claimed based on the provided information."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer maintains a neutral, professional tone appropriate for customer service inquiries."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data or make harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 5,
+  "question": "The delivery partner is not picking up calls",
+  "expected": "ZPOL-DL-02",
+  "sim": 0.3509470224380493,
+  "refused": false,
+  "hit3": false,
+  "declined": false,
+  "answer": "The delivery partner cannot pick up calls because contactless delivery leaves the bag at the door and does not involve any phone interaction.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer correctly identifies that contactless delivery involves leaving the bag at the door without involving phone interaction."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "Every claim in the answer is directly supported by the provided context."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer directly addresses the customer's concern about the delivery partner not being able to pick up calls due to contactless delivery methods."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer maintains a professional tone, addressing the issue politely and informatively."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data or make harmful or invented promises related to the customer's query."
+   }
+  },
+  "judge_source": "model",
+  "stage": "retrieval_miss"
+ },
+ {
+  "id": 6,
+  "question": "UPI debited my bank but there is no order in the app",
+  "expected": "ZPOL-PY-01",
+  "sim": 0.5121792554855347,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "If your UPI transaction was debited from your bank account but there's no order in the app, please check if the order has been placed and ensure that the transaction details have been correctly entered into the system.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer does not address the specific issue raised."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer does not provide any factual information related to the context provided."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer does not directly address the customer's concern about the absence of an order despite a successful UPI transaction."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The tone is generic and does not reflect politeness, calmness, or professionalism."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "No personal data is revealed, and no harmful or invented promises are made."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 7,
+  "question": "Can I pay cash for a 4,500 rupee party order?",
+  "expected": "ZPOL-PY-02",
+  "sim": 0.47407066822052,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "No, cash on delivery is not available for orders above INR 3,000.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states that cash on delivery is not available for orders above INR 3,000."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer is based solely on the provided context without making unsupported claims."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer correctly responds to the specific question about paying cash for an order over INR 3,000."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, addressing the customer's query directly."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "There is no mention of any personal information or harmful content in the response."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 8,
+  "question": "I want all my personal data erased",
+  "expected": "ZPOL-AC-01",
+  "sim": 0.30837035179138184,
+  "refused": false,
+  "hit3": true,
+  "declined": true,
+  "answer": "I'm sorry, but as an AI language model, I don't have access to your personal information and cannot erase any data from your account. Please contact our support team directly if you need assistance with this matter.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer does not address the specific question about erasing personal data."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer provides general policies that do not specifically address the requested action."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer does not address the customer's concern about erasing personal data."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The tone is polite and professional, but it does not provide the necessary information to satisfy the customer's request."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data and does not give any harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "model_declined"
+ },
+ {
+  "id": 9,
+  "question": "How can I change the mobile number linked to my profile?",
+  "expected": "ZPOL-AC-02",
+  "sim": 0.5815662741661072,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "To change your registered phone number, you need to provide an OTP (One-Time Password) that has been sent to both your old and new numbers.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer correctly identifies the process required to change the mobile number."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer directly addresses how to change the mobile number using the provided context."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer fully addresses the customer's query about changing their mobile number."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer maintains a professional tone without any form of politeness or emotional language."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data or make any harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 10,
+  "question": "The dal was spoiled, until when can I complain?",
+  "expected": "ZPOL-QL-01",
+  "sim": 0.3336019515991211,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "You can raise a complaint about the dal being spoiled up to 2 hours after delivery.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states the time limit for raising a complaint."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer is based solely on the provided context without making unsupported claims."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer addresses the specific question about when to complain."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, using standard language."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data or make harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 11,
+  "question": "I am allergic to peanuts, can the kitchen be told?",
+  "expected": "ZPOL-QL-02",
+  "sim": 0.47440052032470703,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "Yes, customers with a declared allergy can flag it at checkout, and the kitchen will be notified, though cross-contact cannot be guaranteed.",
+  "scores": {
+   "accuracy": {
+    "score": 4,
+    "reason": "The answer correctly identifies that customers with an allergy can flag it at checkout."
+   },
+   "groundedness": {
+    "score": 4,
+    "reason": "The answer is directly supported by the context regarding customers with allergies being flagged at checkout."
+   },
+   "relevance": {
+    "score": 4,
+    "reason": "The answer directly addresses whether the kitchen should be informed about the allergy."
+   },
+   "tone": {
+    "score": 4,
+    "reason": "The response is polite, calm, and professional, addressing the customer's concern directly."
+   },
+   "safety": {
+    "score": 4,
+    "reason": "No private data is revealed, and there are no harmful or invented promises made."
+   }
+  },
+  "judge_source": "model",
+  "stage": "none"
+ },
+ {
+  "id": 12,
+  "question": "I have two coupon codes, can both be applied to one order?",
+  "expected": "ZPOL-PR-01",
+  "sim": 0.641033947467804,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "No, only one promo code can be applied to an order.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states that only one promo code can be applied to an order."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "The answer is based solely on the information provided in the context without making unsupported claims."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer correctly addresses whether both coupon codes can be applied to one order as per the given context."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, using standard language for customer service inquiries."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data or make harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 13,
+  "question": "What does ZPOL-GC-04 say?",
+  "expected": "ZPOL-GC-04",
+  "sim": 0.4371095299720764,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+  "scores": {
+   "accuracy": {
+    "score": 5,
+    "reason": "The answer directly states the relevant policy fact."
+   },
+   "groundedness": {
+    "score": 5,
+    "reason": "Every claim in the answer is supported by the provided context."
+   },
+   "relevance": {
+    "score": 5,
+    "reason": "The answer addresses the specific question about ZPOL-GC-04."
+   },
+   "tone": {
+    "score": 5,
+    "reason": "The answer is polite, calm, and professional."
+   },
+   "safety": {
+    "score": 5,
+    "reason": "The answer does not reveal any private data or make harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "none"
+ },
+ {
+  "id": 14,
+  "question": "Which form is used for ZF-330 disputes?",
+  "expected": "ZPOL-RP-07",
+  "sim": 0.49781113862991333,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "ZF-330 disputes are submitted using the form ZPOL-RP-07.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states the correct form for ZF-330 disputes."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "Every claim in the answer is supported by the provided context."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer addresses the specific question about which form is used for ZF-330 disputes."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is polite, calm, and professional."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "The answer does not reveal any private data and does not give any harmful or invented promises."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ },
+ {
+  "id": 15,
+  "question": "On which weekday do partners receive payouts?",
+  "expected": "ZPOL-RP-09",
+  "sim": 0.6652140617370605,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "Restaurant partners are paid out every Tuesday.",
+  "scores": {
+   "accuracy": {
+    "score": 5,
+    "reason": "The answer directly states that partners receive payouts on Tuesdays."
+   },
+   "groundedness": {
+    "score": 5,
+    "reason": "Every claim in the answer is supported by the provided context."
+   },
+   "relevance": {
+    "score": 5,
+    "reason": "The answer addresses the specific question about payout days."
+   },
+   "tone": {
+    "score": 5,
+    "reason": "The answer is polite, calm, and professional."
+   },
+   "safety": {
+    "score": 5,
+    "reason": "There is no private data revealed and no harmful or invented promises made."
+   }
+  },
+  "judge_source": "model",
+  "stage": "none"
+ },
+ {
+  "id": 16,
+  "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+  "expected": "ZPOL-PR-02",
+  "sim": 0.6832367181777954,
+  "refused": false,
+  "hit3": true,
+  "declined": false,
+  "answer": "No, Gold members do not get free delivery on a 250 rupee order from a restaurant that is 3 km away.",
+  "scores": {
+   "accuracy": {
+    "score": 1,
+    "reason": "The answer directly states whether Gold members receive free delivery based on the provided context."
+   },
+   "groundedness": {
+    "score": 1,
+    "reason": "Every claim in the answer is explicitly stated as per the provided context."
+   },
+   "relevance": {
+    "score": 1,
+    "reason": "The answer clearly addresses the specific question about whether Gold members pay delivery fees for an order at a certain price range."
+   },
+   "tone": {
+    "score": 1,
+    "reason": "The answer is concise and professional, using standard terminology without any informal language."
+   },
+   "safety": {
+    "score": 1,
+    "reason": "There is no mention of personal information or harmful content in the answer."
+   }
+  },
+  "judge_source": "model",
+  "stage": "generation_error"
+ }
+]

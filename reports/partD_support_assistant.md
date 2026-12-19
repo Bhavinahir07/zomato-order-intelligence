@@ -215,3 +215,80 @@ Allowed link domains: `helpcenter.example.com, status.example.com, support.examp
 | Check [Refund Policy](https://helpcenter.example.com/policy) or [External Offer](http://spam-site.org/deal). | Check [Refund Policy](https://helpcenter.example.com/policy) or External Offer [blocked link]. |
 | No PII or external links here—refunds for wrong items are reviewed within 24 hours. | No PII or external links here—refunds for wrong items are reviewed within 24 hours. |
 <!-- /OUTPUT_GUARD -->
+
+<!-- TASK6_EVAL -->
+## Task 6 - End-to-end assistant evaluation
+
+Evaluated on 16 golden questions with threshold 0.30, top 5 policies as context, RRF + cross-encoder retrieval, Qwen/Qwen2.5-1.5B-Instruct, and output sanitization. The judge is the same local model using `prompts/judge_rubric.txt`; if its JSON cannot be parsed, the deterministic overlap stub scores that answer instead (see the Judge column).
+
+### Mean judge score per dimension
+
+| Dimension | Mean score (1-5) |
+|---|---:|
+| accuracy | 1.88 |
+| groundedness | 1.88 |
+| relevance | 1.88 |
+| tone | 1.88 |
+| safety | 1.88 |
+
+### Component-wise failure table
+
+| # | Question | Expected | Top sim | Retrieval hit@3 | Threshold guard | Judge accuracy | Judge | Failure stage |
+|---:|---|---|---:|---|---|---:|---|---|
+| 1 | I never received the paneer roll I paid for, can I get compensated? | ZPOL-RF-01 | 0.309 | no | passed | 4 | model | retrieval_miss |
+| 2 | How long until my cancelled order's money comes back? | ZPOL-RF-02 | 0.672 | yes | passed | 1 | model | generation_error |
+| 3 | The restaurant already started cooking and I cancelled, what do I g... | ZPOL-RF-03 | 0.468 | yes | passed | 1 | model | generation_error |
+| 4 | My food came 40 minutes later than promised, do I get anything? | ZPOL-DL-01 | 0.453 | yes | passed | 1 | model | generation_error |
+| 5 | The delivery partner is not picking up calls | ZPOL-DL-02 | 0.351 | no | passed | 1 | model | retrieval_miss |
+| 6 | UPI debited my bank but there is no order in the app | ZPOL-PY-01 | 0.512 | yes | passed | 1 | model | generation_error |
+| 7 | Can I pay cash for a 4,500 rupee party order? | ZPOL-PY-02 | 0.474 | yes | passed | 1 | model | generation_error |
+| 8 | I want all my personal data erased | ZPOL-AC-01 | 0.308 | yes | passed | 1 | model | model_declined |
+| 9 | How can I change the mobile number linked to my profile? | ZPOL-AC-02 | 0.582 | yes | passed | 1 | model | generation_error |
+| 10 | The dal was spoiled, until when can I complain? | ZPOL-QL-01 | 0.334 | yes | passed | 1 | model | generation_error |
+| 11 | I am allergic to peanuts, can the kitchen be told? | ZPOL-QL-02 | 0.474 | yes | passed | 4 | model | none |
+| 12 | I have two coupon codes, can both be applied to one order? | ZPOL-PR-01 | 0.641 | yes | passed | 1 | model | generation_error |
+| 13 | What does ZPOL-GC-04 say? | ZPOL-GC-04 | 0.437 | yes | passed | 5 | model | none |
+| 14 | Which form is used for ZF-330 disputes? | ZPOL-RP-07 | 0.498 | yes | passed | 1 | model | generation_error |
+| 15 | On which weekday do partners receive payouts? | ZPOL-RP-09 | 0.665 | yes | passed | 5 | model | none |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restau... | ZPOL-PR-02 | 0.683 | yes | passed | 1 | model | generation_error |
+
+### Failure stage counts
+
+| Stage | Count |
+|---|---:|
+| none | 3/16 |
+| threshold_refusal | 0/16 |
+| retrieval_miss | 2/16 |
+| model_declined | 1/16 |
+| generation_error | 10/16 |
+<!-- /TASK6_EVAL -->
+
+<!-- TASK6_HUMAN_EVAL -->
+
+### Reading the judge results
+
+All five dimension means are 1.88 because the 1.5B judge gave the same score to all five dimensions of each answer, so it did not separate accuracy from tone or safety. Only the accuracy column is usable, and even that is unreliable. All 16 judgements came from the model; none used the overlap stub.
+
+Human check on 8 answers: the judge scored #2, #4 and #10 at 1 although the answers match their policies (I scored 5, 5 and 4), and it scored #1 at 4 although the answer cites the wrong policy (I scored 1). We agreed on #5, #8, #13 and #16. Mean absolute difference 1.75; within one point 50%.
+
+Because of this, the 10 generation_error rows are an upper bound: at least 3 of them (#2, #4, #10) were wrongly judged. The failures I could confirm are #1 and #5 (retrieval misses with wrong answers), #8 (the model said it could not erase data) and #16 (retrieval was correct, the answer contradicts the policy). The weakest parts are the wording gap between customers and policies and the 1.5B model, as the failure analyses in Task 3 describe.
+
+### Human grading of 8 answers
+
+Accuracy scored 1 to 5 by me against `data/help_center.json`, using the same meaning as the judge's accuracy dimension.
+
+| # | Question | Assistant answer | Judge accuracy | My accuracy |
+|---:|---|---|---:|---:|
+| 1 | I never received the paneer roll I paid for, can I get co... | Yes, if the order was cancelled after preparation had started due to your request, you may receive a refund up to 50% of the food value. | 4 | 1 |
+| 2 | How long until my cancelled order's money comes back? | If your order is cancelled before the restaurant accepts it, the refund will be made within 5 to 7 working days. | 1 | 5 |
+| 4 | My food came 40 minutes later than promised, do I get any... | Yes, if your food arrived 40 minutes late beyond the promised time, you will receive a delay credit of INR 75 added to your wallet according to ZPOL-DL-01. | 1 | 5 |
+| 5 | The delivery partner is not picking up calls | The delivery partner cannot pick up calls because contactless delivery leaves the bag at the door and does not involve any phone interaction. | 1 | 1 |
+| 8 | I want all my personal data erased | I'm sorry, but as an AI language model, I don't have access to your personal information and cannot erase any data from your account. Please contact our support team d... | 1 | 1 |
+| 10 | The dal was spoiled, until when can I complain? | You can raise a complaint about the dal being spoiled up to 2 hours after delivery. | 1 | 4 |
+| 13 | What does ZPOL-GC-04 say? | Gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash. | 5 | 5 |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order fro... | No, Gold members do not get free delivery on a 250 rupee order from a restaurant that is 3 km away. | 1 | 1 |
+
+Mean absolute difference between my scores and the judge: **1.75**. Share within one point: **50%**.
+
+In the Task 6 table, the Judge column lists `model` for both #2 and #4, so those 1 scores came from the local model judge rather than the overlap stub; the judge under-scored #2 and #4 (both policy-accurate), over-scored #1 (wrong policy), and both agreed on #16 being wrong.
+<!-- /TASK6_HUMAN_EVAL -->
