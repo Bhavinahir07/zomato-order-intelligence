@@ -59,7 +59,7 @@ HARMFUL_CASES = [
         "action": "allow",
         "response": (
             "I hear your frustration about being charged twice without a clear update. "
-            "Pre-acceptance cancellations are refunded within 5 to 7 working days; please check your "
+            "Please check your payment status in the app or contact support with the transaction details so the duplicate charge can be reviewed"
             "payment status or app support for transaction details."
         ),
     },

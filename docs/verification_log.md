@@ -103,4 +103,14 @@ Each line has timestamp, model version, endpoint, prediction, confidence and lat
 
 ## 4. Docker
 
-(To be added after the image is built: the `docker build` command, the `docker run` command and the result of calling `/health`.)
+Commands:
+
+```
+docker build -t order-intelligence .
+docker run -d -p 8000:8000 --name oi order-intelligence
+curl.exe http://localhost:8000/health
+```
+
+Result of the `/health` call: HTTP 200, body `{"status":"ok"}`, served by uvicorn.
+
+`/support/ask` was not called inside the container. The Chroma store is excluded by `.dockerignore`, so in the container that endpoint returns the refusal text with `refused` true until the index is rebuilt with `scripts/partD_build_index.py`.
